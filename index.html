@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>DUOTONE // 3D FLOW · Kai Kleinbard</title>
+
+    <!-- Primary Metadata & Attribution -->
+    <meta name="title" content="DUOTONE // 3D FLOW">
+    <meta name="description" content="Real-time 3D duotone optical-flow particle wake visualizer by Kai Kleinbard. Project city video or live webcam motion into an orbitable red-and-blue 3D particle field with morphing, speed scrubbing, and image/video capture.">
+    <meta name="author" content="Kai Kleinbard">
+    <meta name="creator" content="Kai Kleinbard">
+    <meta name="publisher" content="Kai Kleinbard">
+    <meta name="copyright" content="Kai Kleinbard">
+    <meta name="keywords" content="DUOTONE 3D Flow, Optical Flow, 3D Particle Wake, WebGL, Webcam Art, Motion Visualization, Generative Video, Kai Kleinbard">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#070914">
+    <meta name="application-name" content="DUOTONE // 3D FLOW">
+    <meta name="apple-mobile-web-app-title" content="DUOTONE 3D">
+    <link rel="canonical" href="https://cre8ture.github.io/duotone-flow/">
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+    <link rel="manifest" href="./site.webmanifest">
+
+    <!-- Open Graph / Social Embed Preview -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DUOTONE // 3D FLOW — Kai Kleinbard">
+    <meta property="og:title" content="DUOTONE // 3D FLOW">
+    <meta property="og:description" content="Real-time 3D duotone optical-flow particle wake visualizer by Kai Kleinbard. Project city video or live webcam motion into an orbitable red-and-blue 3D particle field with morphing, speed scrubbing, and image/video capture.">
+    <meta property="og:url" content="https://cre8ture.github.io/duotone-flow/">
+    <meta property="og:image" content="https://cre8ture.github.io/duotone-flow/og-preview.jpg">
+    <meta property="og:image:secure_url" content="https://cre8ture.github.io/duotone-flow/og-preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1280">
+    <meta property="og:image:height" content="720">
+    <meta property="og:image:alt" content="DUOTONE // 3D FLOW — Real-time red and electric-blue 3D optical-flow particle wake synthesizer by Kai Kleinbard">
+    <meta property="og:locale" content="en_US">
+
+    <!-- Twitter / X Card Embed Preview -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DUOTONE // 3D FLOW">
+    <meta name="twitter:description" content="Real-time 3D duotone optical-flow particle wake visualizer by Kai Kleinbard. Project city video or live webcam motion into an orbitable red-and-blue 3D particle field with morphing, speed scrubbing, and image/video capture.">
+    <meta name="twitter:image" content="https://cre8ture.github.io/duotone-flow/og-preview.jpg">
+    <meta name="twitter:image:alt" content="DUOTONE // 3D FLOW — Real-time red and electric-blue 3D optical-flow particle wake synthesizer by Kai Kleinbard">
+    <meta name="twitter:url" content="https://cre8ture.github.io/duotone-flow/">
+
+    <!-- Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "DUOTONE // 3D FLOW",
+        "description": "Real-time 3D duotone optical-flow particle wake visualizer by Kai Kleinbard. Project city video or live webcam motion into an orbitable red-and-blue 3D particle field with morphing, speed scrubbing, and image/video capture.",
+        "url": "https://cre8ture.github.io/duotone-flow/",
+        "image": "https://cre8ture.github.io/duotone-flow/og-preview.jpg",
+        "thumbnailUrl": "https://cre8ture.github.io/duotone-flow/og-preview.jpg",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "author": {
+            "@type": "Person",
+            "name": "Kai Kleinbard",
+            "url": "https://cube.kaik.space/"
+        },
+        "creator": {
+            "@type": "Person",
+            "name": "Kai Kleinbard",
+            "url": "https://cube.kaik.space/"
+        }
+    }
+    </script>
+
+    <!-- Shared Portfolio Analytics (Free GA4 via cube.kaik.space) -->
+    <script defer src="https://cube.kaik.space/analytics.js"></script>
+  <style>
+    :root {
+      --bg: #070914;
+      --panel: rgba(10, 14, 30, 0.76);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f3f5ff;
+      --muted: rgba(235, 240, 255, 0.62);
+      --accent-red: #e8251a;
+      --accent-blue: #1d3da8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      overscroll-behavior: none;
+    }
+
+    #glCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      z-index: 1;
+    }
+
+    #glCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Hidden mobile-decoder-friendly video elements */
+    .hidden-video {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 160px;
+      height: 120px;
+      opacity: 0.001;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Top HUD */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .pill-btn {
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .pill-btn:hover {
+      background: rgba(24, 32, 62, 0.88);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ce08a;
+      box-shadow: 0 0 10px rgba(76, 224, 138, 0.7);
+      flex-shrink: 0;
+    }
+
+    .status-dot.rec {
+      background: var(--accent-red);
+      box-shadow: 0 0 12px rgba(232, 37, 26, 0.9);
+      animation: blink 0.8s infinite ease-in-out;
+    }
+
+    .status-dot.captured {
+      background: #6ea8ff;
+      box-shadow: 0 0 10px rgba(110, 168, 255, 0.75);
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(0.78); }
+    }
+
+    /* Recording progress bar in top-right */
+    .rec-meter {
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-meter.visible {
+      display: inline-flex;
+    }
+
+    .rec-track {
+      width: 66px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .rec-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-red));
+      transform-origin: left center;
+      transition: width 0.08s linear;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 30;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(12, 16, 36, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      backdrop-filter: blur(10px);
+      text-align: center;
+      max-width: 90vw;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.clickable {
+      pointer-events: auto;
+      cursor: pointer;
+      border-color: rgba(232, 37, 26, 0.7);
+    }
+
+    /* Bottom Control Bar */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: center;
+      padding: 10px 10px max(14px, env(safe-area-inset-bottom));
+      pointer-events: none;
+    }
+
+    .control-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      max-width: calc(100vw - 16px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .control-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.16s ease, opacity 0.16s ease, border-color 0.16s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .ctrl-btn:active:not(:disabled) {
+      transform: scale(0.94);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .ctrl-btn.rec-btn {
+      background: var(--accent-red);
+      border-color: transparent;
+      min-width: 72px;
+      box-shadow: 0 4px 16px rgba(232, 37, 26, 0.38);
+    }
+
+    .ctrl-btn.rec-btn.recording {
+      background: #c51d14;
+      min-width: 82px;
+      animation: pulseRec 1.1s infinite ease-in-out;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232, 37, 26, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(232, 37, 26, 0); }
+    }
+
+    .ctrl-btn.vid-recording {
+      background: rgba(232, 37, 26, 0.22);
+      border-color: rgba(232, 37, 26, 0.85);
+      color: #ff9c96;
+    }
+
+    .ctrl-btn.active-morph {
+      background: rgba(29, 61, 168, 0.55);
+      border-color: rgba(120, 165, 255, 0.7);
+    }
+
+    /* Borderless Color Swatches on the far right */
+    .swatch-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding-left: 4px;
+      padding-right: 2px;
+      flex-shrink: 0;
+    }
+
+    .swatch-wrap {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .swatch-input {
+      position: absolute;
+      inset: -8px;
+      width: calc(100% + 16px);
+      height: calc(100% + 16px);
+      border: none;
+      outline: none;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .swatch-input::-webkit-color-swatch-wrapper {
+      padding: 0;
+      border: none;
+    }
+
+    .swatch-input::-webkit-color-swatch {
+      border: none;
+    }
+
+    .swatch-input::-moz-color-swatch {
+      border: none;
+    }
+
+    /* Modals (Help & Saved Vault) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(4, 6, 15, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      border-radius: 22px;
+      background: rgba(12, 16, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+
+    .vault-card {
+      max-width: 780px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .help-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+      line-height: 1.48;
+      color: rgba(240, 244, 255, 0.86);
+    }
+
+    .help-list li {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .help-list strong {
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+
+    /* Vault horizontal row */
+    .vault-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x proximity;
+    }
+
+    .vault-empty {
+      width: 100%;
+      text-align: center;
+      padding: 36px 12px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .vault-item {
+      flex: 0 0 220px;
+      scroll-snap-align: start;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .vault-media {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      background: #050711;
+      display: block;
+    }
+
+    .vault-meta {
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .vault-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .vault-mini-btn {
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .vault-mini-btn.del {
+      border-color: rgba(232, 37, 26, 0.5);
+      color: #ff9c96;
+    }
+
+    @media (max-width: 600px) {
+      .ctrl-btn {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 10px;
+      }
+      .pill {
+        height: 32px;
+        padding: 0 10px;
+        font-size: 10px;
+      }
+      .icon-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- WebGL 3D Canvas -->
+  <canvas id="glCanvas"></canvas>
+
+  <!-- Hidden real street video & live webcam decoders -->
+  <video id="streetVideo" class="hidden-video" autoplay preload="auto" playsinline webkit-playsinline muted loop crossorigin="anonymous"></video>
+  <video id="webcamVideo" class="hidden-video" autoplay playsinline webkit-playsinline muted></video>
+
+  <!-- Top Minimal HUD -->
+  <header class="top-hud">
+    <div class="hud-group">
+      <div class="pill" id="statusPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">LOAD TOKYO</span>
+      </div>
+      <button class="pill pill-btn" id="sourceBtn" type="button">USE CAMERA</button>
+      <button class="pill pill-btn tabular" id="speedBtn" type="button" title="Video Playback Speed">1X</button>
+    </div>
+
+    <div class="hud-group">
+      <div class="pill rec-meter" id="recMeter">
+        <span class="status-dot rec"></span>
+        <div class="rec-track"><div class="rec-fill" id="recFill"></div></div>
+        <span class="tabular" id="recTimerText">8.5S</span>
+      </div>
+      <button class="pill pill-btn" id="vaultBtn" type="button">SAVED (0)</button>
+      <button class="pill pill-btn icon-btn" id="helpBtn" type="button" aria-label="Instructions">?</button>
+    </div>
+  </header>
+
+  <!-- Floating Toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Bottom Control Bar -->
+  <footer class="bottom-dock">
+    <div class="control-bar">
+      <button class="ctrl-btn rec-btn tabular" id="recBtn" type="button">REC</button>
+      <button class="ctrl-btn" id="morphBtn" type="button" disabled>MORPH</button>
+      <button class="ctrl-btn" id="imgBtn" type="button" disabled>IMG</button>
+      <button class="ctrl-btn" id="vidBtn" type="button" disabled>VID</button>
+      <button class="ctrl-btn" id="resetBtn" type="button">RESET</button>
+      <button class="ctrl-btn" id="flipBtn" type="button">FLIP</button>
+      <button class="ctrl-btn" id="swapBtn" type="button">SWAP</button>
+      <div class="swatch-group" title="Duotone Colors">
+        <label class="swatch-wrap" id="swatchAWrap" aria-label="Shadow Color">
+          <input class="swatch-input" id="colorA" type="color" value="#1d3da8" />
+        </label>
+        <label class="swatch-wrap" id="swatchBWrap" aria-label="Highlight Color">
+          <input class="swatch-input" id="colorB" type="color" value="#e8251a" />
+        </label>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Instructions Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">HOW IT WORKS</div>
+        <button class="modal-close" id="closeHelpBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <ul class="help-list">
+        <li><strong>1. LIVE 3D FLOW:</strong> Watch real city footage or tap <strong>USE CAMERA</strong> to project every moving pixel into a 3D duotone particle wake. Use the speed button (<strong>0.25X–2X</strong>) to pace the scene.</li>
+        <li><strong>2. DRAG TO PAUSE &amp; ORBIT:</strong> Drag on the screen to smoothly slow the video and particles to a pause while orbiting in 3D. Pinch or scroll to zoom out and inspect the full color-layered depth. Release to accelerate back to speed.</li>
+        <li><strong>3. RECORD &amp; MORPH:</strong> Tap <strong>REC</strong> to capture up to 8.5 seconds of movement. When it ends, the camera auto-pans to a 3D front-side view—tap <strong>MORPH</strong> to swirl your recorded pixels into movement-governed 3D shapes.</li>
+        <li><strong>4. SAVE TO LOCAL VAULT:</strong> Tap <strong>IMG</strong> for a still of your exact angle or <strong>VID</strong> to download a full video (including your camera orbits &amp; morphs). Everything is also stored locally under <strong>SAVED</strong>.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Saved Local Vault Modal -->
+  <div class="modal-backdrop" id="vaultModal">
+    <div class="modal-card vault-card">
+      <div class="modal-header">
+        <div class="modal-title">LOCAL SAVED VAULT</div>
+        <button class="modal-close" id="closeVaultBtn" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="vault-row" id="vaultRow"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. DOM REFERENCES
+      ===================================================================== */
+      const canvas = document.getElementById("glCanvas");
+      const streetVideo = document.getElementById("streetVideo");
+      const webcamVideo = document.getElementById("webcamVideo");
+
+      const statusDot = document.getElementById("statusDot");
+      const statusText = document.getElementById("statusText");
+      const sourceBtn = document.getElementById("sourceBtn");
+      const speedBtn = document.getElementById("speedBtn");
+      const recMeter = document.getElementById("recMeter");
+      const recFill = document.getElementById("recFill");
+      const recTimerText = document.getElementById("recTimerText");
+      const vaultBtn = document.getElementById("vaultBtn");
+      const helpBtn = document.getElementById("helpBtn");
+      const toastEl = document.getElementById("toast");
+
+      const recBtn = document.getElementById("recBtn");
+      const morphBtn = document.getElementById("morphBtn");
+      const imgBtn = document.getElementById("imgBtn");
+      const vidBtn = document.getElementById("vidBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const flipBtn = document.getElementById("flipBtn");
+      const swapBtn = document.getElementById("swapBtn");
+      const colorAInput = document.getElementById("colorA");
+      const colorBInput = document.getElementById("colorB");
+      const swatchAWrap = document.getElementById("swatchAWrap");
+      const swatchBWrap = document.getElementById("swatchBWrap");
+
+      const helpModal = document.getElementById("helpModal");
+      const closeHelpBtn = document.getElementById("closeHelpBtn");
+      const vaultModal = document.getElementById("vaultModal");
+      const closeVaultBtn = document.getElementById("closeVaultBtn");
+      const vaultRow = document.getElementById("vaultRow");
+
+      let toastTimer = null;
+      function showToast(msg, durationMs, clickable) {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        if (!msg) {
+          toastEl.classList.remove("show", "clickable");
+          return;
+        }
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        toastEl.classList.toggle("clickable", !!clickable);
+        if (durationMs && durationMs > 0) {
+          toastTimer = setTimeout(function () {
+            toastEl.classList.remove("show", "clickable");
+          }, durationMs);
+        }
+      }
+
+      /* =====================================================================
+         2. LOCAL VAULT (INDEXEDDB)
+      ===================================================================== */
+      const DB_NAME = "Duotone3DFlowVault";
+      const DB_STORE = "captures";
+      let vaultDb = null;
+      let activeObjectUrls = [];
+
+      function openVaultDB() {
+        return new Promise(function (resolve, reject) {
+          if (vaultDb) return resolve(vaultDb);
+          if (!window.indexedDB) return reject(new Error("IndexedDB unavailable"));
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function (e) {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(DB_STORE)) {
+              db.createObjectStore(DB_STORE, { keyPath: "id", autoIncrement: true });
+            }
+          };
+          req.onsuccess = function (e) {
+            vaultDb = e.target.result;
+            resolve(vaultDb);
+          };
+          req.onerror = function () {
+            reject(req.error);
+          };
+        });
+      }
+
+      function saveToVault(blob, type, filename) {
+        return openVaultDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).add({
+              blob: blob,
+              type: type,
+              filename: filename,
+              createdAt: Date.now()
+            });
+            tx.oncomplete = function () {
+              refreshVaultCount();
+              resolve();
+            };
+            tx.onerror = function () {
+              reject(tx.error);
+            };
+          });
+        }).catch(function () {});
+      }
+
+      function getAllVaultItems() {
+        return openVaultDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(DB_STORE, "readonly");
+            const req = tx.objectStore(DB_STORE).getAll();
+            req.onsuccess = function () {
+              const items = req.result || [];
+              items.sort(function (a, b) { return b.createdAt - a.createdAt; });
+              resolve(items);
+            };
+            req.onerror = function () { reject(req.error); };
+          });
+        }).catch(function () { return []; });
+      }
+
+      function deleteVaultItem(id) {
+        return openVaultDB().then(function (db) {
+          return new Promise(function (resolve, reject) {
+            const tx = db.transaction(DB_STORE, "readwrite");
+            tx.objectStore(DB_STORE).delete(id);
+            tx.oncomplete = function () { resolve(); };
+            tx.onerror = function () { reject(tx.error); };
+          });
+        });
+      }
+
+      function refreshVaultCount() {
+        getAllVaultItems().then(function (items) {
+          vaultBtn.textContent = "SAVED (" + items.length + ")";
+        });
+      }
+
+      function triggerDownloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }
+
+      function renderVaultModal() {
+        activeObjectUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+        activeObjectUrls = [];
+        vaultRow.innerHTML = "";
+        getAllVaultItems().then(function (items) {
+          if (!items.length) {
+            const empty = document.createElement("div");
+            empty.className = "vault-empty";
+            empty.textContent = "No saved images or videos yet.";
+            vaultRow.appendChild(empty);
+            return;
+          }
+          items.forEach(function (item) {
+            const url = URL.createObjectURL(item.blob);
+            activeObjectUrls.push(url);
+
+            const card = document.createElement("div");
+            card.className = "vault-item";
+
+            if (item.type === "video") {
+              const vid = document.createElement("video");
+              vid.className = "vault-media";
+              vid.src = url;
+              vid.controls = true;
+              vid.playsInline = true;
+              vid.muted = true;
+              vid.loop = true;
+              card.appendChild(vid);
+            } else {
+              const img = document.createElement("img");
+              img.className = "vault-media";
+              img.src = url;
+              img.alt = item.filename || "Capture";
+              card.appendChild(img);
+            }
+
+            const meta = document.createElement("div");
+            meta.className = "vault-meta";
+            const label = document.createElement("span");
+            const dt = new Date(item.createdAt);
+            label.textContent = (item.type === "video" ? "VID · " : "IMG · ") +
+              dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+            const actions = document.createElement("div");
+            actions.className = "vault-actions";
+
+            const dlBtn = document.createElement("button");
+            dlBtn.className = "vault-mini-btn";
+            dlBtn.type = "button";
+            dlBtn.textContent = "GET";
+            dlBtn.addEventListener("click", function () {
+              triggerDownloadBlob(item.blob, item.filename || ("duotone-" + item.id));
+            });
+
+            const delBtn = document.createElement("button");
+            delBtn.className = "vault-mini-btn del";
+            delBtn.type = "button";
+            delBtn.textContent = "DEL";
+            delBtn.addEventListener("click", function () {
+              deleteVaultItem(item.id).then(function () {
+                refreshVaultCount();
+                renderVaultModal();
+              });
+            });
+
+            actions.appendChild(dlBtn);
+            actions.appendChild(delBtn);
+            meta.appendChild(label);
+            meta.appendChild(actions);
+            card.appendChild(meta);
+            vaultRow.appendChild(card);
+          });
+        });
+      }
+
+      /* =====================================================================
+         3. APP STATE & CONSTANTS
+      ===================================================================== */
+      const GRID_W = 192;
+      const GRID_H = 128;
+      const WORLD_W = 2.88;
+      const WORLD_H = 1.92;
+      const CELL_WORLD = WORLD_W / (GRID_W - 1);
+      const FOREFRONT_COUNT = GRID_W * GRID_H; // 24,576 seamless forefront video pixels
+      const TRAIL_CAPACITY = 180000;           // 180k 3D history cube particles
+      const TOTAL_POINTS = FOREFRONT_COUNT + TRAIL_CAPACITY;
+      const MAX_REC_SECONDS = 8.5;
+      const SPEED_PRESETS = [0.25, 0.5, 0.75, 1, 1.5, 2];
+      const MORPH_MODES = ["FLOW 3D", "VORTEX", "HARMONIC", "TORUS", "LATTICE", "RIBBON"];
+
+      let sourceMode = "scene"; // "scene" | "camera"
+      let facingMode = "user";
+      let mediaStream = null;
+      let cameraReady = false;
+      let streetReady = false;
+      let activeSceneLabel = "TOKYO";
+      let streetLoadToken = 0;
+      let streetLoadTimer = null;
+      let videoPlayPending = false;
+      let autoplayBlocked = false;
+      let lastAppliedVideoRate = 1;
+
+      const state = {
+        phase: "live", // "live" | "recording" | "captured"
+        recStartTime: 0,
+        speedIndex: 3, // 1X
+        playbackRate: 1,
+        flowScale: 1,
+        flowTarget: 1,
+        colorA: [29 / 255, 61 / 255, 168 / 255],
+        colorB: [232 / 255, 37 / 255, 26 / 255],
+
+        // Camera orbit (three-quarter 3D angle so video is crisp and trail pours out behind it)
+        yaw: 0.44,
+        pitch: 0.10,
+        dist: 3.45,
+        targetYaw: 0.44,
+        targetPitch: 0.10,
+        targetDist: 3.45,
+
+        // Auto-pan on recording stop
+        autoPan: {
+          active: false,
+          startTime: 0,
+          duration: 2800,
+          startYaw: 0,
+          endYaw: 0.48,
+          startPitch: 0,
+          endPitch: 0.12,
+          startDist: 3.15,
+          endDist: 3.75
+        },
+
+        // Trail ring buffer
+        trailCursor: 0,
+        trailActiveCount: 0,
+
+        // Morphing
+        morphIndex: 0,
+        morphValue: 0,
+        morphTargetVal: 0,
+
+        // Movement metrics (governs morph shapes)
+        motion: {
+          samples: 0,
+          sumSpeed: 0,
+          peakSpeed: 0,
+          angularMom: 0,
+          energyX: 0,
+          energyY: 0,
+          spreadX: 0.5,
+          spreadY: 0.5,
+          prevCx: 0,
+          prevCy: 0,
+          hasPrev: false
+        },
+
+        // Pending PNG snapshot
+        pendingSnapshot: false
+      };
+
+      /* =====================================================================
+         4. REAL CITY VIDEO LOADER (WIKIMEDIA COMMONS + CORS CHECK)
+      ===================================================================== */
+      const REAL_CITY_SOURCES = [
+        {
+          label: "TOKYO",
+          title: "File:Shibuya Crossing, Tokyo, Japan (video).webm"
+        },
+        {
+          label: "SINGAPORE",
+          title: "File:Scramble Crossing at Robinson Road in Singapore - September 2022.webm"
+        },
+        {
+          label: "CDMX",
+          title: "File:Timelapse Calle Francisco I. Madero (Ciudad de México).webm"
+        },
+        {
+          label: "CITY WALK",
+          directUrls: [
+            "https://assets.mixkit.co/videos/4169/4169-720.mp4"
+          ]
+        },
+        {
+          label: "CITY BRIDGE",
+          directUrls: [
+            "https://assets.mixkit.co/videos/35889/35889-720.mp4"
+          ]
+        }
+      ];
+
+      const corsCanvas = document.createElement("canvas");
+      corsCanvas.width = 4;
+      corsCanvas.height = 4;
+      const corsCtx = corsCanvas.getContext("2d", { willReadFrequently: true });
+
+      function verifyVideoCorsReadable(vid) {
+        try {
+          corsCtx.drawImage(vid, 0, 0, 4, 4);
+          corsCtx.getImageData(0, 0, 1, 1);
+          return true;
+        } catch (_err) {
+          return false;
+        }
+      }
+
+      function normalizeHttps(u) {
+        if (!u) return "";
+        if (u.indexOf("//") === 0) return "https:" + u;
+        return u.replace(/^http:\/\//i, "https://");
+      }
+
+      function isPlayableCandidate(url, typeStr) {
+        const lowerUrl = (url || "").toLowerCase();
+        const lowerType = (typeStr || "").toLowerCase();
+        // Skip legacy QuickTime MPEG-4 Part 2 (mp4v) transcodes that browsers cannot decode
+        if (lowerType.indexOf("mp4v") !== -1 || lowerUrl.indexOf("mpeg4") !== -1) return false;
+        if (lowerUrl.endsWith(".webm") || lowerType.indexOf("webm") !== -1) {
+          const canVp9 = streetVideo.canPlayType('video/webm; codecs="vp9"');
+          const canVp8 = streetVideo.canPlayType('video/webm; codecs="vp8"');
+          return !!(canVp9 || canVp8);
+        }
+        if (lowerUrl.endsWith(".mp4") || lowerType.indexOf("mp4") !== -1) {
+          return !!streetVideo.canPlayType('video/mp4; codecs="avc1.42E01E"');
+        }
+        return true;
+      }
+
+      function fetchWikimediaVideoUrls(fileTitle) {
+        const cacheKey = "wm_vid_v2_" + fileTitle;
+        try {
+          const cached = sessionStorage.getItem(cacheKey);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length) return Promise.resolve(parsed);
+          }
+        } catch (_e) {}
+
+        const apiUrl =
+          "https://commons.wikimedia.org/w/api.php?action=query&titles=" +
+          encodeURIComponent(fileTitle) +
+          "&prop=videoinfo&viprop=url|derivatives&format=json&origin=*";
+
+        return fetch(apiUrl)
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            const pages = data && data.query && data.query.pages ? data.query.pages : {};
+            const page = pages[Object.keys(pages)[0]];
+            const vi = page && page.videoinfo && page.videoinfo[0];
+            if (!vi) return [];
+
+            const scored = [];
+            const derivs = Array.isArray(vi.derivatives) ? vi.derivatives : [];
+            derivs.forEach(function (d) {
+              const src = normalizeHttps(d.src);
+              if (!src || !isPlayableCandidate(src, d.type)) return;
+              const h = Number(d.height) || 0;
+              let score = 50;
+              if (h === 480) score = 100;
+              else if (h === 360) score = 95;
+              else if (h === 720) score = 80;
+              else if (h === 240) score = 70;
+              if ((d.type || "").toLowerCase().indexOf("vp9") !== -1) score += 10;
+              scored.push({ url: src, score: score });
+            });
+
+            if (vi.url) {
+              const orig = normalizeHttps(vi.url);
+              if (isPlayableCandidate(orig, "")) {
+                scored.push({ url: orig, score: 40 });
+              }
+            }
+
+            scored.sort(function (a, b) { return b.score - a.score; });
+            const urls = [];
+            scored.forEach(function (item) {
+              if (urls.indexOf(item.url) === -1) urls.push(item.url);
+            });
+
+            if (urls.length) {
+              try { sessionStorage.setItem(cacheKey, JSON.stringify(urls)); } catch (_e2) {}
+            }
+            return urls;
+          })
+          .catch(function () { return []; });
+      }
+
+      function safePlayStreetVideo(fromUserGesture) {
+        if (!streetVideo.src || !streetVideo.paused || videoPlayPending) return;
+        if (autoplayBlocked && !fromUserGesture) return;
+        videoPlayPending = true;
+        const p = streetVideo.play();
+        if (p && typeof p.then === "function") {
+          p.then(function () {
+            videoPlayPending = false;
+            autoplayBlocked = false;
+            showToast("");
+          }).catch(function () {
+            videoPlayPending = false;
+            autoplayBlocked = true;
+            showToast("TAP SCREEN TO START VIDEO PLAYBACK", 0, true);
+          });
+        } else {
+          videoPlayPending = false;
+          autoplayBlocked = false;
+        }
+      }
+
+      function applyPlaybackSpeed() {
+        const rate = SPEED_PRESETS[state.speedIndex] || 1;
+        state.playbackRate = rate;
+        streetVideo.defaultPlaybackRate = rate;
+        if (streetReady && state.flowScale > 0.1) {
+          try {
+            streetVideo.playbackRate = rate;
+            lastAppliedVideoRate = rate;
+          } catch (_e) {}
+        }
+        speedBtn.textContent = rate + "X";
+      }
+
+      function loadRealStreetVideo(sceneIdx) {
+        const token = ++streetLoadToken;
+        streetReady = false;
+        if (streetLoadTimer) {
+          clearTimeout(streetLoadTimer);
+          streetLoadTimer = null;
+        }
+
+        if (sceneIdx >= REAL_CITY_SOURCES.length) {
+          statusText.textContent = "TAP CAMERA";
+          showToast("VIDEO UNAVAILABLE — TAP USE CAMERA", 5000);
+          return;
+        }
+
+        const scene = REAL_CITY_SOURCES[sceneIdx];
+        activeSceneLabel = scene.label;
+        if (sourceMode === "scene") {
+          statusText.textContent = "LOAD " + scene.label;
+        }
+
+        const urlsPromise = scene.directUrls
+          ? Promise.resolve(scene.directUrls.slice())
+          : fetchWikimediaVideoUrls(scene.title);
+
+        urlsPromise.then(function (urls) {
+          if (token !== streetLoadToken) return;
+          if (!urls.length) {
+            loadRealStreetVideo(sceneIdx + 1);
+            return;
+          }
+
+          let urlIdx = 0;
+
+          function tryUrl() {
+            if (token !== streetLoadToken) return;
+            if (urlIdx >= urls.length) {
+              loadRealStreetVideo(sceneIdx + 1);
+              return;
+            }
+            const url = urls[urlIdx++];
+            let settled = false;
+
+            function cleanup() {
+              streetVideo.removeEventListener("loadeddata", onReady);
+              streetVideo.removeEventListener("canplay", onReady);
+              streetVideo.removeEventListener("playing", onReady);
+              streetVideo.removeEventListener("error", onErr);
+              if (streetLoadTimer) {
+                clearTimeout(streetLoadTimer);
+                streetLoadTimer = null;
+              }
+            }
+
+            function onErr() {
+              if (settled || token !== streetLoadToken) return;
+              settled = true;
+              cleanup();
+              tryUrl();
+            }
+
+            function onReady() {
+              if (settled || token !== streetLoadToken) return;
+              if (streetVideo.readyState < 2 || !streetVideo.videoWidth) return;
+              if (!verifyVideoCorsReadable(streetVideo)) {
+                onErr();
+                return;
+              }
+              settled = true;
+              cleanup();
+              streetReady = true;
+              activeSceneLabel = scene.label;
+              resetBackgroundModel();
+              applyPlaybackSpeed();
+              if (sourceMode === "scene" && state.phase === "live") {
+                statusText.textContent = activeSceneLabel;
+              }
+              if (streetVideo.paused) {
+                safePlayStreetVideo(false);
+              } else {
+                autoplayBlocked = false;
+                showToast("");
+              }
+            }
+
+            streetVideo.crossOrigin = "anonymous";
+            streetVideo.muted = true;
+            streetVideo.defaultMuted = true;
+            streetVideo.loop = true;
+            streetVideo.playsInline = true;
+            streetVideo.autoplay = true;
+            streetVideo.preload = "auto";
+            streetVideo.addEventListener("loadeddata", onReady);
+            streetVideo.addEventListener("canplay", onReady);
+            streetVideo.addEventListener("playing", onReady);
+            streetVideo.addEventListener("error", onErr);
+
+            streetLoadTimer = setTimeout(onErr, 10000);
+            streetVideo.src = url;
+            streetVideo.load();
+            const kick = streetVideo.play();
+            if (kick && typeof kick.catch === "function") {
+              kick.catch(function () {});
+            }
+          }
+
+          tryUrl();
+        });
+      }
+
+      /* =====================================================================
+         5. WEBCAM CONTROL
+      ===================================================================== */
+      function stopCameraStream() {
+        cameraReady = false;
+        if (mediaStream) {
+          mediaStream.getTracks().forEach(function (t) { t.stop(); });
+          mediaStream = null;
+        }
+        webcamVideo.srcObject = null;
+      }
+
+      function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast("CAMERA NOT SUPPORTED ON THIS BROWSER", 3500);
+          return;
+        }
+        stopCameraStream();
+        statusText.textContent = "CAMERA...";
+
+        const constraints = {
+          video: {
+            facingMode: { ideal: facingMode },
+            width: { ideal: 640 },
+            height: { ideal: 480 }
+          },
+          audio: false
+        };
+
+        navigator.mediaDevices.getUserMedia(constraints)
+          .catch(function () {
+            return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          })
+          .then(function (stream) {
+            mediaStream = stream;
+            webcamVideo.srcObject = stream;
+            webcamVideo.muted = true;
+            webcamVideo.playsInline = true;
+            return webcamVideo.play().then(function () {
+              sourceMode = "camera";
+              cameraReady = true;
+              if (!streetVideo.paused) streetVideo.pause();
+              sourceBtn.textContent = "CITY VIDEO";
+              speedBtn.style.display = "none";
+              statusText.textContent = "CAMERA LIVE";
+              resetBackgroundModel();
+              clearTrail();
+              showToast("CAMERA CONNECTED", 1800);
+            });
+          })
+          .catch(function () {
+            showToast("CAMERA ACCESS DENIED OR UNAVAILABLE", 3500);
+            if (sourceMode === "scene") {
+              statusText.textContent = streetReady ? activeSceneLabel : "LOAD " + activeSceneLabel;
+            }
+          });
+      }
+
+      function switchToSceneMode() {
+        stopCameraStream();
+        sourceMode = "scene";
+        sourceBtn.textContent = "USE CAMERA";
+        speedBtn.style.display = "inline-flex";
+        resetBackgroundModel();
+        clearTrail();
+        if (streetReady) {
+          statusText.textContent = activeSceneLabel;
+          applyPlaybackSpeed();
+          safePlayStreetVideo();
+        } else {
+          loadRealStreetVideo(0);
+        }
+      }
+
+      /* =====================================================================
+         6. WEBGL 3D ENGINE (SQUARE / BEVELED CUBE PARTICLES)
+      ===================================================================== */
+      const gl = canvas.getContext("webgl", {
+        alpha: false,
+        antialias: true,
+        preserveDrawingBuffer: true,
+        powerPreference: "high-performance"
+      });
+
+      if (!gl) {
+        showToast("WEBGL IS REQUIRED FOR 3D RENDERING", 0);
+      }
+
+      const vsSource = [
+        "attribute vec3 aPos;",
+        "attribute vec3 aTarget;",
+        "attribute float aTone;",
+        "attribute float aAlpha;",
+        "attribute float aSize;",
+        "attribute float aBlur;",
+        "uniform mat4 uProj;",
+        "uniform mat4 uView;",
+        "uniform float uMorph;",
+        "uniform float uDpr;",
+        "uniform float uViewportH;",
+        "uniform float uCellWorld;",
+        "uniform float uDepthScale;",
+        "uniform vec3 uColorA;",
+        "uniform vec3 uColorB;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "varying float vBlur;",
+        "void main() {",
+        "  vec3 basePos = vec3(aPos.x, aPos.y, aPos.z * uDepthScale);",
+        "  vec3 p = mix(basePos, aTarget, uMorph);",
+        "  vec4 mvPos = uView * vec4(p, 1.0);",
+        "  gl_Position = uProj * mvPos;",
+        "  float dist = max(0.45, -mvPos.z);",
+        "  float cellPx = (uCellWorld * uProj[1][1] * uViewportH * 0.5) / dist;",
+        "  float isForefront = 1.0 - step(0.05, aBlur);",
+        "  float videoPt = cellPx * mix(1.18, 0.72, uMorph);",
+        "  float trailPt = max(cellPx * (0.58 + aSize * 0.10), aSize * uDpr * (1.0 / pow(dist, 0.58)));",
+        "  gl_PointSize = clamp(mix(trailPt, videoPt, isForefront), 2.0 * uDpr, 48.0 * uDpr);",
+        "  float zDepth = max(0.0, -p.z);",
+        "  float depthFade = 1.0 - smoothstep(8.5, 19.0, zDepth);",
+        "  float t = clamp(aTone, 0.0, 1.0);",
+        "  vec3 deepA = uColorA * 0.18;",
+        "  vec3 col = t < 0.48",
+        "    ? mix(deepA, uColorA * 1.12, t / 0.48)",
+        "    : mix(uColorA * 1.05, uColorB * 1.08, (t - 0.48) / 0.52);",
+        "  float shadowLift = 0.86 + 0.14 * (1.0 - smoothstep(0.0, 10.0, zDepth));",
+        "  vColor = clamp(col * shadowLift, 0.0, 1.0);",
+        "  vAlpha = aAlpha * depthFade;",
+        "  vBlur = aBlur;",
+        "}"
+      ].join("\n");
+
+      const fsSource = [
+        "precision mediump float;",
+        "varying vec3 vColor;",
+        "varying float vAlpha;",
+        "varying float vBlur;",
+        "void main() {",
+        "  if (vAlpha <= 0.01) discard;",
+        "  vec2 c = gl_PointCoord - vec2(0.5);",
+        "  float d = max(abs(c.x), abs(c.y));",
+        "  if (d > 0.5) discard;",
+        "  float isTrail = step(0.05, vBlur);",
+        "  float edge = mix(0.49, 0.24, clamp(vBlur, 0.0, 1.0));",
+        "  float soft = mix(1.0, 1.0 - smoothstep(edge, 0.5, d), isTrail);",
+        "  float bevel = (-(c.x + c.y)) * 0.34 * isTrail * smoothstep(0.02, 0.32, vBlur);",
+        "  vec3 shaded = clamp(vColor * (1.0 + bevel), 0.0, 1.0);",
+        "  gl_FragColor = vec4(shaded, vAlpha * soft);",
+        "}"
+      ].join("\n");
+
+      function compileShader(type, src) {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+          console.error(gl.getShaderInfoLog(s));
+        }
+        return s;
+      }
+
+      const program = gl.createProgram();
+      gl.attachShader(program, compileShader(gl.VERTEX_SHADER, vsSource));
+      gl.attachShader(program, compileShader(gl.FRAGMENT_SHADER, fsSource));
+      gl.linkProgram(program);
+      gl.useProgram(program);
+
+      // Typed arrays for all vertices (forefront + 180k trail)
+      const posArr = new Float32Array(TOTAL_POINTS * 3);
+      const targetArr = new Float32Array(TOTAL_POINTS * 3);
+      const toneArr = new Float32Array(TOTAL_POINTS);
+      const alphaArr = new Float32Array(TOTAL_POINTS);
+      const sizeArr = new Float32Array(TOTAL_POINTS);
+      const blurArr = new Float32Array(TOTAL_POINTS);
+
+      // Trail physics arrays
+      const trailVelX = new Float32Array(TRAIL_CAPACITY);
+      const trailVelY = new Float32Array(TRAIL_CAPACITY);
+      const trailVelZ = new Float32Array(TRAIL_CAPACITY);
+      const trailDecay = new Float32Array(TRAIL_CAPACITY);
+
+      // Initialize forefront static grid XY positions
+      for (let y = 0; y < GRID_H; y++) {
+        for (let x = 0; x < GRID_W; x++) {
+          const i = y * GRID_W + x;
+          posArr[i * 3] = (x / (GRID_W - 1) - 0.5) * WORLD_W;
+          posArr[i * 3 + 1] = (0.5 - y / (GRID_H - 1)) * WORLD_H;
+          posArr[i * 3 + 2] = 0;
+          sizeArr[i] = 4.2;
+          blurArr[i] = 0.0;
+          alphaArr[i] = 0.0;
+        }
+      }
+
+      function createAllocatedBuffer(byteLen) {
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, byteLen, gl.DYNAMIC_DRAW);
+        return buf;
+      }
+
+      const posBuf = createAllocatedBuffer(posArr.byteLength);
+      const targetBuf = createAllocatedBuffer(targetArr.byteLength);
+      const toneBuf = createAllocatedBuffer(toneArr.byteLength);
+      const alphaBuf = createAllocatedBuffer(alphaArr.byteLength);
+      const sizeBuf = createAllocatedBuffer(sizeArr.byteLength);
+      const blurBuf = createAllocatedBuffer(blurArr.byteLength);
+
+      const locPos = gl.getAttribLocation(program, "aPos");
+      const locTarget = gl.getAttribLocation(program, "aTarget");
+      const locTone = gl.getAttribLocation(program, "aTone");
+      const locAlpha = gl.getAttribLocation(program, "aAlpha");
+      const locSize = gl.getAttribLocation(program, "aSize");
+      const locBlur = gl.getAttribLocation(program, "aBlur");
+
+      const uProj = gl.getUniformLocation(program, "uProj");
+      const uView = gl.getUniformLocation(program, "uView");
+      const uMorph = gl.getUniformLocation(program, "uMorph");
+      const uDpr = gl.getUniformLocation(program, "uDpr");
+      const uViewportH = gl.getUniformLocation(program, "uViewportH");
+      const uCellWorld = gl.getUniformLocation(program, "uCellWorld");
+      const uDepthScale = gl.getUniformLocation(program, "uDepthScale");
+      const uColorA = gl.getUniformLocation(program, "uColorA");
+      const uColorB = gl.getUniformLocation(program, "uColorB");
+
+      function bindAttrib(buf, loc, size) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+      }
+
+      bindAttrib(posBuf, locPos, 3);
+      bindAttrib(targetBuf, locTarget, 3);
+      bindAttrib(toneBuf, locTone, 1);
+      bindAttrib(alphaBuf, locAlpha, 1);
+      bindAttrib(sizeBuf, locSize, 1);
+      bindAttrib(blurBuf, locBlur, 1);
+
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.disable(gl.DEPTH_TEST);
+
+      // Minimal 4x4 matrix helpers
+      function mat4Perspective(fovRad, aspect, near, far) {
+        const f = 1.0 / Math.tan(fovRad * 0.5);
+        const nf = 1 / (near - far);
+        return new Float32Array([
+          f / aspect, 0, 0, 0,
+          0, f, 0, 0,
+          0, 0, (far + near) * nf, -1,
+          0, 0, (2 * far * near) * nf, 0
+        ]);
+      }
+
+      function mat4LookAt(eye, center, up) {
+        let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+        let len = Math.hypot(zx, zy, zz) || 1;
+        zx /= len; zy /= len; zz /= len;
+
+        let xx = up[1] * zz - up[2] * zy;
+        let xy = up[2] * zx - up[0] * zz;
+        let xz = up[0] * zy - up[1] * zx;
+        len = Math.hypot(xx, xy, xz) || 1;
+        xx /= len; xy /= len; xz /= len;
+
+        const yx = zy * xz - zz * xy;
+        const yy = zz * xx - zx * xz;
+        const yz = zx * xy - zy * xx;
+
+        return new Float32Array([
+          xx, yx, zx, 0,
+          xy, yy, zy, 0,
+          xz, yz, zz, 0,
+          -(xx * eye[0] + xy * eye[1] + xz * eye[2]),
+          -(yx * eye[0] + yy * eye[1] + yz * eye[2]),
+          -(zx * eye[0] + zy * eye[1] + zz * eye[2]),
+          1
+        ]);
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.floor(window.innerWidth * dpr);
+        const h = Math.floor(window.innerHeight * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+      }
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
+
+      /* =====================================================================
+         7. PIXEL ANALYSIS & 3D TRAIL EMISSION
+      ===================================================================== */
+      const procCanvas = document.createElement("canvas");
+      procCanvas.width = GRID_W;
+      procCanvas.height = GRID_H;
+      const procCtx = procCanvas.getContext("2d", { willReadFrequently: true });
+
+      const prevRgb = new Float32Array(FOREFRONT_COUNT * 3);
+      const bgRgb = new Float32Array(FOREFRONT_COUNT * 3);
+      const motionHeat = new Float32Array(FOREFRONT_COUNT);
+      let hasBgModel = false;
+      let frameTick = 0;
+
+      function resetBackgroundModel() {
+        hasBgModel = false;
+        motionHeat.fill(0);
+      }
+
+      function clearTrail() {
+        state.trailCursor = 0;
+        state.trailActiveCount = 0;
+        alphaArr.fill(0, FOREFRONT_COUNT);
+      }
+
+      function emitTrailPixel(x, y, tone, energy, isRecording) {
+        const slot = state.trailCursor;
+        const idx = FOREFRONT_COUNT + slot;
+        state.trailCursor = (slot + 1) % TRAIL_CAPACITY;
+        if (state.trailActiveCount < TRAIL_CAPACITY) state.trailActiveCount++;
+
+        const wx = (x / (GRID_W - 1) - 0.5) * WORLD_W;
+        const wy = (0.5 - y / (GRID_H - 1)) * WORLD_H;
+
+        // Spawn flush against the video plane (z ≈ 0) so particles peel directly off the footage with no gap
+        posArr[idx * 3] = wx + (Math.random() - 0.5) * 0.005;
+        posArr[idx * 3 + 1] = wy + (Math.random() - 0.5) * 0.005;
+        posArr[idx * 3 + 2] = -0.002 - Math.random() * 0.022;
+
+        // Smooth atmospheric flow for Tokyo; color-tone & energy drive varied trail depths
+        const isTokyo = sourceMode === "scene" && activeSceneLabel === "TOKYO";
+        const sceneSpeedMul = isTokyo ? 0.62 : (sourceMode === "scene" ? 0.80 : 1.0);
+        const colorLengthBias = 0.60 + tone * 1.05; // Warm/highlight Color B travels farther
+        const energyBoost = 0.70 + Math.min(1.45, energy * 1.35);
+
+        trailVelX[slot] = (Math.random() - 0.5) * 0.0045 * sceneSpeedMul;
+        trailVelY[slot] = (Math.random() - 0.5) * 0.0045 * sceneSpeedMul;
+        trailVelZ[slot] = -(0.026 + 0.032 * colorLengthBias * energyBoost) * sceneSpeedMul;
+
+        // Longer persistence for high-energy / Color B pixels and during recording
+        if (isRecording) {
+          trailDecay[slot] = 0.9988;
+        } else {
+          const baseDecay = isTokyo ? 0.9935 : 0.990;
+          trailDecay[slot] = Math.min(0.9975, baseDecay + tone * 0.004 + Math.min(0.003, energy * 0.003));
+        }
+
+        toneArr[idx] = tone;
+        alphaArr[idx] = isRecording ? 0.92 : 0.84;
+        sizeArr[idx] = 3.8 + tone * 2.6 + Math.random() * 1.6;
+        blurArr[idx] = 0.24 + Math.random() * 0.42;
+      }
+
+      function processVideoFrame() {
+        const activeVid = sourceMode === "camera" ? webcamVideo : streetVideo;
+        const isReady = sourceMode === "camera" ? cameraReady : streetReady;
+        if (!isReady || activeVid.readyState < 2 || !activeVid.videoWidth) return;
+
+        // Mirror selfie camera horizontally; keep street video unmirrored
+        procCtx.save();
+        if (sourceMode === "camera" && facingMode === "user") {
+          procCtx.translate(GRID_W, 0);
+          procCtx.scale(-1, 1);
+        }
+        procCtx.drawImage(activeVid, 0, 0, GRID_W, GRID_H);
+        procCtx.restore();
+
+        let imgData;
+        try {
+          imgData = procCtx.getImageData(0, 0, GRID_W, GRID_H).data;
+        } catch (_err) {
+          return;
+        }
+
+        frameTick++;
+        const isRecording = state.phase === "recording";
+        const flowMul = state.phase === "live" ? state.flowScale : 1.0;
+
+        let motionSumX = 0, motionSumY = 0, motionWeight = 0;
+        let sumEnergyX = 0, sumEnergyY = 0;
+
+        const stride = isRecording ? 1 : 2;
+
+        for (let y = 0; y < GRID_H; y++) {
+          for (let x = 0; x < GRID_W; x++) {
+            const i = y * GRID_W + x;
+            const p4 = i * 4;
+            const r = imgData[p4];
+            const g = imgData[p4 + 1];
+            const b = imgData[p4 + 2];
+
+            const i3 = i * 3;
+            if (!hasBgModel) {
+              prevRgb[i3] = r; prevRgb[i3 + 1] = g; prevRgb[i3 + 2] = b;
+              bgRgb[i3] = r; bgRgb[i3 + 1] = g; bgRgb[i3 + 2] = b;
+            }
+
+            const frameDiff = (Math.abs(r - prevRgb[i3]) + Math.abs(g - prevRgb[i3 + 1]) + Math.abs(b - prevRgb[i3 + 2])) / 3;
+            const bgDiff = (Math.abs(r - bgRgb[i3]) + Math.abs(g - bgRgb[i3 + 1]) + Math.abs(b - bgRgb[i3 + 2])) / 3;
+
+            prevRgb[i3] = r; prevRgb[i3 + 1] = g; prevRgb[i3 + 2] = b;
+
+            // Gently adapt static background when not recording
+            const bgAdapt = isRecording ? 0.002 : 0.025;
+            bgRgb[i3] += (r - bgRgb[i3]) * bgAdapt;
+            bgRgb[i3 + 1] += (g - bgRgb[i3 + 1]) * bgAdapt;
+            bgRgb[i3 + 2] += (b - bgRgb[i3 + 2]) * bgAdapt;
+
+            // Smart duotone tone mapping: deep shadows -> Color A -> warm highlights/skin -> Color B
+            const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            const warmth = Math.max(0, (r - b) / 255);
+            let tone = lum * 0.82 + warmth * 0.48;
+            tone = Math.max(0, Math.min(1, (tone - 0.08) * 1.18));
+
+            const activeMotion = frameDiff > 11 || bgDiff > 24;
+            if (activeMotion) {
+              motionHeat[i] = Math.min(1, motionHeat[i] + 0.42);
+            } else {
+              motionHeat[i] *= 0.88;
+            }
+
+            // Keep live duotone forefront crisp while letting the 3D wake peek through softly behind static areas
+            toneArr[i] = tone;
+            alphaArr[i] = isRecording ? (0.68 + motionHeat[i] * 0.32) : (0.80 + motionHeat[i] * 0.18);
+            sizeArr[i] = 4.4;
+            blurArr[i] = 0.0;
+
+            // Emit 3D trail cube particles when moving and not paused by drag
+            if (flowMul > 0.08 && (motionHeat[i] > 0.24 || frameDiff > 12)) {
+              const energy = Math.min(1.5, (frameDiff + bgDiff * 0.5) / 52);
+              if (((x + y + frameTick) % stride === 0) && (isRecording || Math.random() < 0.62)) {
+                emitTrailPixel(x, y, tone, energy, isRecording);
+              }
+
+              if (isRecording && frameDiff > 12) {
+                const nx = (x / (GRID_W - 1) - 0.5) * 2;
+                const ny = (0.5 - y / (GRID_H - 1)) * 2;
+                motionSumX += nx * energy;
+                motionSumY += ny * energy;
+                motionWeight += energy;
+                sumEnergyX += Math.abs(nx) * energy;
+                sumEnergyY += Math.abs(ny) * energy;
+              }
+            }
+          }
+        }
+
+        hasBgModel = true;
+
+        // Track movement history metrics during recording to govern morph shapes
+        if (isRecording && motionWeight > 0.5) {
+          const cx = motionSumX / motionWeight;
+          const cy = motionSumY / motionWeight;
+          if (state.motion.hasPrev) {
+            const dx = cx - state.motion.prevCx;
+            const dy = cy - state.motion.prevCy;
+            const spd = Math.hypot(dx, dy);
+            state.motion.sumSpeed += spd;
+            if (spd > state.motion.peakSpeed) state.motion.peakSpeed = spd;
+            state.motion.angularMom += (state.motion.prevCx * dy - state.motion.prevCy * dx);
+            state.motion.energyX += sumEnergyX / motionWeight;
+            state.motion.energyY += sumEnergyY / motionWeight;
+            state.motion.samples++;
+          }
+          state.motion.prevCx = cx;
+          state.motion.prevCy = cy;
+          state.motion.hasPrev = true;
+        }
+      }
+
+      function stepTrailPhysics() {
+        const count = state.trailActiveCount;
+        if (!count) return;
+
+        const speedFactor = (sourceMode === "scene" ? state.playbackRate : 1.0) * state.flowScale;
+        if (speedFactor <= 0.004) return;
+
+        const isRecording = state.phase === "recording";
+
+        for (let s = 0; s < count; s++) {
+          const idx = FOREFRONT_COUNT + s;
+          if (alphaArr[idx] <= 0.008) continue;
+
+          const i3 = idx * 3;
+          posArr[i3] += trailVelX[s] * speedFactor;
+          posArr[i3 + 1] += trailVelY[s] * speedFactor;
+          posArr[i3 + 2] += trailVelZ[s] * speedFactor;
+
+          if (!isRecording) {
+            const decay = Math.pow(trailDecay[s], Math.max(0.25, speedFactor));
+            alphaArr[idx] *= decay;
+          }
+        }
+      }
+
+      /* =====================================================================
+         8. MOVEMENT-GOVERNED 3D MORPHING
+      ===================================================================== */
+      function computeMorphTargets(modeIndex) {
+        const m = state.motion;
+        const avgSpeed = m.samples > 0 ? m.sumSpeed / m.samples : 0.08;
+        const spinSign = m.angularMom >= 0 ? 1 : -1;
+        const spinMag = Math.min(3.5, 0.9 + Math.abs(m.angularMom) * 4.5);
+        const hvRatio = m.energyY > 0.01 ? Math.min(2.2, Math.max(0.45, m.energyX / m.energyY)) : 1.0;
+
+        const activeTotal = FOREFRONT_COUNT + state.trailActiveCount;
+        for (let i = 0; i < activeTotal; i++) {
+          const i3 = i * 3;
+          const ox = posArr[i3];
+          const oy = posArr[i3 + 1];
+          const oz = posArr[i3 + 2];
+          const t = i / Math.max(1, activeTotal);
+          const tone = toneArr[i];
+
+          let tx = ox, ty = oy, tz = oz;
+
+          if (modeIndex === 1) {
+            // VORTEX governed by angular momentum
+            const angle = (t * 24.0 + oz * 1.4) * spinSign * spinMag;
+            const radius = 0.28 + Math.hypot(ox, oy) * (0.65 + tone * 0.45);
+            tx = Math.cos(angle) * radius * hvRatio;
+            ty = Math.sin(angle) * radius;
+            tz = oz * 0.72 + Math.sin(angle * 0.5) * 0.6;
+          } else if (modeIndex === 2) {
+            // HARMONIC WAVE governed by speed & H/V ratio
+            const freq = 2.4 + avgSpeed * 18.0;
+            tx = ox * 1.15;
+            ty = oy + Math.sin(ox * freq + oz * 1.3) * 0.55;
+            tz = oz * 0.65 + Math.cos(oy * freq * hvRatio) * 0.75;
+          } else if (modeIndex === 3) {
+            // TORUS
+            const u = t * Math.PI * 2 * 14.0 * spinSign;
+            const v = (tone * 2.0 - 1.0) * Math.PI + oz * 0.9;
+            const R = 1.45;
+            const r = 0.48 + 0.22 * Math.sin(u * 0.25);
+            tx = (R + r * Math.cos(v)) * Math.cos(u);
+            ty = (R + r * Math.cos(v)) * Math.sin(u);
+            tz = r * Math.sin(v) * 1.4 - 1.1;
+          } else if (modeIndex === 4) {
+            // LATTICE CUBE MATRIX
+            const step = 0.28;
+            tx = Math.round(ox / step) * step * 1.15;
+            ty = Math.round(oy / step) * step * 1.15;
+            tz = Math.round(oz / (step * 1.4)) * (step * 1.4);
+          } else if (modeIndex === 5) {
+            // RIBBON DRIFT
+            const phase = t * 18.0 + tone * 3.14;
+            tx = Math.sin(phase) * 1.7 * hvRatio + ox * 0.25;
+            ty = (t - 0.5) * 2.6 + Math.cos(phase * 1.5) * 0.35;
+            tz = Math.cos(phase) * 1.4 - 1.3;
+          }
+
+          targetArr[i3] = tx;
+          targetArr[i3 + 1] = ty;
+          targetArr[i3 + 2] = tz;
+        }
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, targetBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, targetArr.subarray(0, activeTotal * 3));
+      }
+
+      /* =====================================================================
+         9. VIDEO CAPTURE (MEDIARECORDER) & RECORDING LIFECYCLE
+      ===================================================================== */
+      let canvasRecorder = null;
+      let recordedChunks = [];
+      let isVidCapturing = false;
+
+      function getSupportedVideoMime() {
+        if (typeof MediaRecorder === "undefined") return "";
+        const candidates = [
+          "video/mp4;codecs=avc1",
+          "video/mp4",
+          "video/webm;codecs=vp9",
+          "video/webm;codecs=vp8",
+          "video/webm"
+        ];
+        for (let i = 0; i < candidates.length; i++) {
+          if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i];
+        }
+        return "";
+      }
+
+      function startCanvasVideoCapture() {
+        if (isVidCapturing || typeof MediaRecorder === "undefined" || !canvas.captureStream) return;
+        try {
+          const stream = canvas.captureStream(30);
+          const mime = getSupportedVideoMime();
+          canvasRecorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+          recordedChunks = [];
+          canvasRecorder.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+          };
+          canvasRecorder.onstop = function () {
+            isVidCapturing = false;
+            updateVidButtonUI();
+            if (!recordedChunks.length) return;
+            const actualMime = (canvasRecorder && canvasRecorder.mimeType) || mime || "video/webm";
+            const ext = actualMime.indexOf("mp4") !== -1 ? "mp4" : "webm";
+            const blob = new Blob(recordedChunks, { type: actualMime });
+            const filename = "duotone-3d-" + Date.now() + "." + ext;
+            triggerDownloadBlob(blob, filename);
+            saveToVault(blob, "video", filename);
+            showToast("VIDEO DOWNLOADED & SAVED", 2400);
+          };
+          canvasRecorder.start(250);
+          isVidCapturing = true;
+          updateVidButtonUI();
+        } catch (_err) {
+          isVidCapturing = false;
+        }
+      }
+
+      function stopCanvasVideoCapture() {
+        if (canvasRecorder && canvasRecorder.state !== "inactive") {
+          canvasRecorder.stop();
+        } else {
+          isVidCapturing = false;
+          updateVidButtonUI();
+        }
+      }
+
+      function updateVidButtonUI() {
+        if (isVidCapturing) {
+          vidBtn.textContent = "● VID";
+          vidBtn.classList.add("vid-recording");
+        } else {
+          vidBtn.textContent = "VID";
+          vidBtn.classList.remove("vid-recording");
+        }
+      }
+
+      function startRecording() {
+        if (state.phase === "recording") {
+          stopRecording();
+          return;
+        }
+        state.phase = "recording";
+        state.recStartTime = performance.now();
+        state.flowScale = 1;
+        state.flowTarget = 1;
+        state.morphIndex = 0;
+        state.morphValue = 0;
+        state.morphTargetVal = 0;
+        state.autoPan.active = false;
+        state.targetYaw = 0.38;
+        state.targetPitch = 0.08;
+        state.targetDist = 3.35;
+
+        clearTrail();
+        if (sourceMode === "scene" && streetReady && streetVideo.paused) {
+          safePlayStreetVideo();
+        }
+
+        statusDot.className = "status-dot rec";
+        statusText.textContent = "RECORDING";
+        recMeter.classList.add("visible");
+        recBtn.classList.add("recording");
+        recBtn.textContent = "■ " + MAX_REC_SECONDS.toFixed(1) + "S";
+        morphBtn.disabled = true;
+        morphBtn.textContent = "MORPH";
+        morphBtn.classList.remove("active-morph");
+        imgBtn.disabled = true;
+        vidBtn.disabled = true;
+
+        startCanvasVideoCapture();
+      }
+
+      function stopRecording() {
+        if (state.phase !== "recording") return;
+        state.phase = "captured";
+
+        statusDot.className = "status-dot captured";
+        statusText.textContent = "CAPTURED";
+        recMeter.classList.remove("visible");
+        recBtn.classList.remove("recording");
+        recBtn.textContent = "REC";
+
+        morphBtn.disabled = false;
+        imgBtn.disabled = false;
+        vidBtn.disabled = false;
+
+        // Automated 3D pan settling on a front-side view
+        state.autoPan.active = true;
+        state.autoPan.startTime = performance.now();
+        state.autoPan.startYaw = state.yaw;
+        state.autoPan.endYaw = 0.48;
+        state.autoPan.startPitch = state.pitch;
+        state.autoPan.endPitch = 0.12;
+        state.autoPan.startDist = state.dist;
+        state.autoPan.endDist = 3.85;
+
+        showToast("AUTO-PANNING 3D VIEW · TAP MORPH OR ● VID TO SAVE", 3000);
+      }
+
+      function resetAll() {
+        if (isVidCapturing && state.phase === "recording") {
+          recordedChunks = [];
+          if (canvasRecorder && canvasRecorder.state !== "inactive") canvasRecorder.stop();
+        }
+        state.phase = "live";
+        state.morphIndex = 0;
+        state.morphValue = 0;
+        state.morphTargetVal = 0;
+        state.autoPan.active = false;
+        state.targetYaw = 0.44;
+        state.targetPitch = 0.10;
+        state.targetDist = 3.45;
+
+        clearTrail();
+        resetBackgroundModel();
+
+        statusDot.className = "status-dot";
+        statusText.textContent = sourceMode === "camera" ? "CAMERA LIVE" : (streetReady ? activeSceneLabel : "LOAD " + activeSceneLabel);
+        recMeter.classList.remove("visible");
+        recBtn.classList.remove("recording");
+        recBtn.textContent = "REC";
+        morphBtn.disabled = true;
+        morphBtn.textContent = "MORPH";
+        morphBtn.classList.remove("active-morph");
+        imgBtn.disabled = true;
+        vidBtn.disabled = true;
+
+        if (sourceMode === "scene" && streetReady) {
+          safePlayStreetVideo();
+        }
+      }
+
+      /* =====================================================================
+         10. COLOR CONTROLS & INTERACTION (ORBIT / ZOOM / DRAG-TO-PAUSE)
+      ===================================================================== */
+      function hexToRgbNorm(hex) {
+        const clean = hex.replace("#", "");
+        const n = parseInt(clean, 16);
+        return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+      }
+
+      function updateColors() {
+        state.colorA = hexToRgbNorm(colorAInput.value);
+        state.colorB = hexToRgbNorm(colorBInput.value);
+        swatchAWrap.style.background = colorAInput.value;
+        swatchBWrap.style.background = colorBInput.value;
+      }
+      updateColors();
+
+      colorAInput.addEventListener("input", updateColors);
+      colorBInput.addEventListener("input", updateColors);
+
+      swapBtn.addEventListener("click", function () {
+        const tmp = colorAInput.value;
+        colorAInput.value = colorBInput.value;
+        colorBInput.value = tmp;
+        updateColors();
+      });
+
+      sourceBtn.addEventListener("click", function () {
+        if (sourceMode === "scene") {
+          startCamera();
+        } else {
+          switchToSceneMode();
+        }
+      });
+
+      speedBtn.addEventListener("click", function () {
+        state.speedIndex = (state.speedIndex + 1) % SPEED_PRESETS.length;
+        applyPlaybackSpeed();
+        showToast("PLAYBACK " + SPEED_PRESETS[state.speedIndex] + "X", 1200);
+      });
+
+      recBtn.addEventListener("click", startRecording);
+      resetBtn.addEventListener("click", resetAll);
+
+      flipBtn.addEventListener("click", function () {
+        if (sourceMode !== "camera") {
+          startCamera();
+          return;
+        }
+        facingMode = facingMode === "user" ? "environment" : "user";
+        startCamera();
+      });
+
+      morphBtn.addEventListener("click", function () {
+        if (state.phase !== "captured") return;
+        state.morphIndex = (state.morphIndex + 1) % MORPH_MODES.length;
+        if (state.morphIndex === 0) {
+          state.morphTargetVal = 0;
+          morphBtn.textContent = "MORPH";
+          morphBtn.classList.remove("active-morph");
+        } else {
+          computeMorphTargets(state.morphIndex);
+          state.morphTargetVal = 1;
+          morphBtn.textContent = MORPH_MODES[state.morphIndex];
+          morphBtn.classList.add("active-morph");
+        }
+      });
+
+      imgBtn.addEventListener("click", function () {
+        if (state.phase !== "captured") return;
+        state.pendingSnapshot = true;
+      });
+
+      vidBtn.addEventListener("click", function () {
+        if (state.phase !== "captured") return;
+        if (isVidCapturing) {
+          stopCanvasVideoCapture();
+        } else {
+          startCanvasVideoCapture();
+          showToast("RECORDING 3D CLIP · TAP ● VID TO DOWNLOAD", 2200);
+        }
+      });
+
+      helpBtn.addEventListener("click", function () { helpModal.classList.add("open"); });
+      closeHelpBtn.addEventListener("click", function () { helpModal.classList.remove("open"); });
+      helpModal.addEventListener("click", function (e) {
+        if (e.target === helpModal) helpModal.classList.remove("open");
+      });
+
+      vaultBtn.addEventListener("click", function () {
+        renderVaultModal();
+        vaultModal.classList.add("open");
+      });
+      closeVaultBtn.addEventListener("click", function () { vaultModal.classList.remove("open"); });
+      vaultModal.addEventListener("click", function (e) {
+        if (e.target === vaultModal) vaultModal.classList.remove("open");
+      });
+
+      toastEl.addEventListener("click", function () {
+        if (sourceMode === "scene") safePlayStreetVideo(true);
+      });
+
+      // Pointer orbit + drag-to-pause
+      let dragging = false;
+      let pinching = false;
+      let lastX = 0, lastY = 0;
+      let pinchStartDist = 0;
+
+      canvas.addEventListener("pointerdown", function (e) {
+        if (sourceMode === "scene" && streetReady && streetVideo.paused && state.phase === "live") {
+          safePlayStreetVideo(true);
+        }
+        dragging = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.autoPan.active = false;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_err) {}
+      });
+
+      canvas.addEventListener("pointermove", function (e) {
+        if (!dragging || pinching) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        state.targetYaw -= dx * 0.0065;
+        state.targetPitch = Math.max(-1.15, Math.min(1.15, state.targetPitch + dy * 0.0055));
+      });
+
+      function endDrag() {
+        dragging = false;
+        if (sourceMode === "scene" && streetReady && state.phase === "live") {
+          safePlayStreetVideo(true);
+        }
+      }
+
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+
+      canvas.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        state.autoPan.active = false;
+        state.targetDist = Math.max(1.5, Math.min(9.5, state.targetDist + e.deltaY * 0.0032));
+      }, { passive: false });
+
+      canvas.addEventListener("touchstart", function (e) {
+        if (e.touches.length === 2) {
+          pinching = true;
+          state.autoPan.active = false;
+          pinchStartDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", function (e) {
+        if (e.touches.length === 2 && pinching) {
+          const curDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          const delta = pinchStartDist - curDist;
+          pinchStartDist = curDist;
+          state.targetDist = Math.max(1.5, Math.min(9.5, state.targetDist + delta * 0.012));
+        }
+      }, { passive: true });
+
+      function endPinch(e) {
+        if (e.touches.length < 2) {
+          pinching = false;
+          if (sourceMode === "scene" && streetReady && state.phase === "live") {
+            safePlayStreetVideo(true);
+          }
+        }
+      }
+
+      canvas.addEventListener("touchend", endPinch, { passive: true });
+      canvas.addEventListener("touchcancel", endPinch, { passive: true });
+
+      /* =====================================================================
+         11. MAIN RENDER LOOP
+      ===================================================================== */
+      function render(now) {
+        requestAnimationFrame(render);
+
+        // Smooth drag-to-pause & release-to-accelerate in live mode
+        if (state.phase === "live") {
+          state.flowTarget = (dragging || pinching) ? 0 : 1;
+          const rampRate = state.flowTarget === 0 ? 0.14 : 0.065;
+          state.flowScale += (state.flowTarget - state.flowScale) * rampRate;
+          if (state.flowTarget === 0 && state.flowScale < 0.004) state.flowScale = 0;
+          if (state.flowTarget === 1 && state.flowScale > 0.996) state.flowScale = 1;
+
+          if (sourceMode === "scene" && streetReady) {
+            const desiredRate = state.playbackRate * state.flowScale;
+            if (state.flowScale < 0.08 || desiredRate < 0.08) {
+              if (!streetVideo.paused) streetVideo.pause();
+            } else {
+              const clampedRate = Math.round(Math.max(0.1, Math.min(4.0, desiredRate)) * 50) / 50;
+              if (Math.abs(clampedRate - lastAppliedVideoRate) >= 0.02) {
+                try {
+                  streetVideo.playbackRate = clampedRate;
+                  lastAppliedVideoRate = clampedRate;
+                } catch (_e1) {
+                  try {
+                    const safeRate = Math.max(0.25, Math.min(4.0, clampedRate));
+                    streetVideo.playbackRate = safeRate;
+                    lastAppliedVideoRate = safeRate;
+                  } catch (_e2) {}
+                }
+              }
+              if (streetVideo.paused && !dragging && !pinching) {
+                safePlayStreetVideo();
+              }
+            }
+          }
+        } else {
+          state.flowScale = 1;
+          state.flowTarget = 1;
+        }
+
+        // Recording timer countdown
+        if (state.phase === "recording") {
+          const elapsed = (now - state.recStartTime) / 1000;
+          const remaining = Math.max(0, MAX_REC_SECONDS - elapsed);
+          const pct = (remaining / MAX_REC_SECONDS) * 100;
+          recFill.style.width = pct.toFixed(1) + "%";
+          recTimerText.textContent = remaining.toFixed(1) + "S";
+          recBtn.textContent = "■ " + remaining.toFixed(1) + "S";
+          if (elapsed >= MAX_REC_SECONDS) {
+            stopRecording();
+          }
+        }
+
+        // Captured auto-pan & morph interpolation
+        if (state.phase === "captured") {
+          state.morphValue += (state.morphTargetVal - state.morphValue) * 0.06;
+          if (state.autoPan.active) {
+            const p = Math.min(1, (now - state.autoPan.startTime) / state.autoPan.duration);
+            const ease = 1 - Math.pow(1 - p, 3);
+            state.targetYaw =
+              state.autoPan.startYaw +
+              (state.autoPan.endYaw - state.autoPan.startYaw) * ease +
+              Math.sin(p * Math.PI) * 0.28;
+            state.targetPitch = state.autoPan.startPitch + (state.autoPan.endPitch - state.autoPan.startPitch) * ease;
+            state.targetDist = state.autoPan.startDist + (state.autoPan.endDist - state.autoPan.startDist) * ease;
+            if (p >= 1) state.autoPan.active = false;
+          }
+        }
+
+        if (state.phase === "live" || state.phase === "recording") {
+          stepTrailPhysics();
+          processVideoFrame();
+        }
+
+        // Smooth camera interpolation
+        state.yaw += (state.targetYaw - state.yaw) * 0.1;
+        state.pitch += (state.targetPitch - state.pitch) * 0.1;
+        state.dist += (state.targetDist - state.dist) * 0.1;
+
+        // Deepen lookAt focus and stretch Z-depth gently as user zooms out
+        const zoomT = Math.max(0, Math.min(1, (state.dist - 2.6) / 6.5));
+        const depthScale = 1.0 + zoomT * 0.72;
+        const focusZ = -0.55 - zoomT * 2.25;
+
+        const eye = [
+          Math.sin(state.yaw) * Math.cos(state.pitch) * state.dist,
+          Math.sin(state.pitch) * state.dist,
+          focusZ + Math.cos(state.yaw) * Math.cos(state.pitch) * state.dist
+        ];
+
+        const aspect = canvas.width / Math.max(1, canvas.height);
+        const proj = mat4Perspective(46 * Math.PI / 180, aspect, 0.1, 60.0);
+        const view = mat4LookAt(eye, [0, 0, focusZ], [0, 1, 0]);
+
+        // Dark tinted backdrop based on Shadow Color A
+        gl.clearColor(
+          state.colorA[0] * 0.16,
+          state.colorA[1] * 0.16,
+          state.colorA[2] * 0.22 + 0.03,
+          1.0
+        );
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        const activeTotal = FOREFRONT_COUNT + state.trailActiveCount;
+
+        // Upload only active vertex slices via bufferSubData (zero GPU reallocation stalls)
+        gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, posArr.subarray(0, activeTotal * 3));
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, toneBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, toneArr.subarray(0, activeTotal));
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, alphaBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, alphaArr.subarray(0, activeTotal));
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, sizeBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, sizeArr.subarray(0, activeTotal));
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, blurBuf);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, blurArr.subarray(0, activeTotal));
+
+        gl.uniformMatrix4fv(uProj, false, proj);
+        gl.uniformMatrix4fv(uView, false, view);
+        gl.uniform1f(uMorph, state.morphValue);
+        gl.uniform1f(uDpr, Math.min(window.devicePixelRatio || 1, 2));
+        gl.uniform1f(uViewportH, canvas.height);
+        gl.uniform1f(uCellWorld, CELL_WORLD);
+        gl.uniform1f(uDepthScale, depthScale);
+        gl.uniform3fv(uColorA, state.colorA);
+        gl.uniform3fv(uColorB, state.colorB);
+
+        // Camera-aware 3D draw order so trail always emerges behind the video plane from the front,
+        // and sits in front of the video plane when orbiting around to the back
+        if (eye[2] >= 0) {
+          if (state.trailActiveCount > 0) {
+            gl.drawArrays(gl.POINTS, FOREFRONT_COUNT, state.trailActiveCount);
+          }
+          gl.drawArrays(gl.POINTS, 0, FOREFRONT_COUNT);
+        } else {
+          gl.drawArrays(gl.POINTS, 0, FOREFRONT_COUNT);
+          if (state.trailActiveCount > 0) {
+            gl.drawArrays(gl.POINTS, FOREFRONT_COUNT, state.trailActiveCount);
+          }
+        }
+
+        // Handle PNG snapshot right after WebGL draw
+        if (state.pendingSnapshot) {
+          state.pendingSnapshot = false;
+          canvas.toBlob(function (blob) {
+            if (!blob) return;
+            const filename = "duotone-3d-" + Date.now() + ".png";
+            triggerDownloadBlob(blob, filename);
+            saveToVault(blob, "image", filename);
+            showToast("IMAGE DOWNLOADED & SAVED", 2200);
+          }, "image/png");
+        }
+      }
+
+      /* =====================================================================
+         12. BOOTSTRAP
+      ===================================================================== */
+      window.addEventListener("load", function () {
+        refreshVaultCount();
+        loadRealStreetVideo(0);
+        requestAnimationFrame(render);
+      });
+    })();
+  </script>
+</body>
+</html>

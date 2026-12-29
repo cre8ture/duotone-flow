@@ -1,0 +1,26 @@
+{
+  "name": "DUOTONE // 3D FLOW",
+  "short_name": "DUOTONE 3D",
+  "description": "Real-time 3D duotone optical-flow particle wake visualizer by Kai Kleinbard. Project city video or live webcam motion into an orbitable red-and-blue 3D particle field with morphing, speed scrubbing, and image/video capture.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070914",
+  "theme_color": "#070914",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    }
+  ]
+}
