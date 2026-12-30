@@ -194,24 +194,74 @@
       font-size: 13px;
     }
 
+    .source-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      gap: 2px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 26px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
+
+    .seg-btn:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .seg-btn.active {
+      background: rgba(243, 245, 255, 0.94);
+      color: #070914;
+      box-shadow: 0 2px 10px rgba(243, 245, 255, 0.25);
+    }
+
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .state-pill {
+      border-color: rgba(110, 168, 255, 0.45);
+      color: #b8d6ff;
+      background: rgba(29, 61, 168, 0.34);
+    }
+
+    .state-pill[hidden] {
+      display: none;
+    }
+
     .status-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #4ce08a;
-      box-shadow: 0 0 10px rgba(76, 224, 138, 0.7);
+      background: var(--accent-red);
+      box-shadow: 0 0 12px rgba(232, 37, 26, 0.9);
       flex-shrink: 0;
     }
 
     .status-dot.rec {
-      background: var(--accent-red);
-      box-shadow: 0 0 12px rgba(232, 37, 26, 0.9);
       animation: blink 0.8s infinite ease-in-out;
-    }
-
-    .status-dot.captured {
-      background: #6ea8ff;
-      box-shadow: 0 0 10px rgba(110, 168, 255, 0.75);
     }
 
     @keyframes blink {
@@ -600,6 +650,14 @@
         padding: 0 10px;
         font-size: 10px;
       }
+      .source-switch {
+        height: 32px;
+      }
+      .seg-btn {
+        height: 24px;
+        padding: 0 9px;
+        font-size: 10px;
+      }
       .icon-btn {
         width: 32px;
         height: 32px;
@@ -613,17 +671,17 @@
 
   <!-- Hidden real street video & live webcam decoders -->
   <video id="streetVideo" class="hidden-video" autoplay preload="auto" playsinline webkit-playsinline muted loop crossorigin="anonymous"></video>
-  <video id="webcamVideo" class="hidden-video" autoplay playsinline webkit-playsinline muted></video>
+  <video id="webcamVideo" class="hidden-video" playsinline webkit-playsinline muted></video>
 
   <!-- Top Minimal HUD -->
   <header class="top-hud">
     <div class="hud-group">
-      <div class="pill" id="statusPill">
-        <span class="status-dot" id="statusDot"></span>
-        <span id="statusText">LOAD TOKYO</span>
+      <div class="source-switch" role="group" aria-label="Video source">
+        <button class="seg-btn active" id="tokyoBtn" type="button" aria-pressed="true">TOKYO</button>
+        <button class="seg-btn" id="cameraBtn" type="button" aria-pressed="false">CAMERA</button>
       </div>
-      <button class="pill pill-btn" id="sourceBtn" type="button">USE CAMERA</button>
       <button class="pill pill-btn tabular" id="speedBtn" type="button" title="Video Playback Speed">1X</button>
+      <div class="pill state-pill" id="statePill" hidden>CAPTURED</div>
     </div>
 
     <div class="hud-group">
@@ -669,7 +727,7 @@
         <button class="modal-close" id="closeHelpBtn" type="button" aria-label="Close">×</button>
       </div>
       <ul class="help-list">
-        <li><strong>1. LIVE 3D FLOW:</strong> Watch real city footage or tap <strong>USE CAMERA</strong> to project every moving pixel into a 3D duotone particle wake. Use the speed button (<strong>0.25X–2X</strong>) to pace the scene.</li>
+        <li><strong>1. LIVE 3D FLOW:</strong> Watch real city footage (<strong>TOKYO</strong>) or tap <strong>CAMERA</strong> to project every moving pixel into a 3D duotone particle wake. Use the speed button (<strong>0.25X–2X</strong>) to pace the scene.</li>
         <li><strong>2. DRAG TO PAUSE &amp; ORBIT:</strong> Drag on the screen to smoothly slow the video and particles to a pause while orbiting in 3D. Pinch or scroll to zoom out and inspect the full color-layered depth. Release to accelerate back to speed.</li>
         <li><strong>3. RECORD &amp; MORPH:</strong> Tap <strong>REC</strong> to capture up to 8.5 seconds of movement. When it ends, the camera auto-pans to a 3D front-side view—tap <strong>MORPH</strong> to swirl your recorded pixels into movement-governed 3D shapes.</li>
         <li><strong>4. SAVE TO LOCAL VAULT:</strong> Tap <strong>IMG</strong> for a still of your exact angle or <strong>VID</strong> to download a full video (including your camera orbits &amp; morphs). Everything is also stored locally under <strong>SAVED</strong>.</li>
@@ -699,9 +757,9 @@
       const streetVideo = document.getElementById("streetVideo");
       const webcamVideo = document.getElementById("webcamVideo");
 
-      const statusDot = document.getElementById("statusDot");
-      const statusText = document.getElementById("statusText");
-      const sourceBtn = document.getElementById("sourceBtn");
+      const tokyoBtn = document.getElementById("tokyoBtn");
+      const cameraBtn = document.getElementById("cameraBtn");
+      const statePill = document.getElementById("statePill");
       const speedBtn = document.getElementById("speedBtn");
       const recMeter = document.getElementById("recMeter");
       const recFill = document.getElementById("recFill");
@@ -935,13 +993,30 @@
       let facingMode = "user";
       let mediaStream = null;
       let cameraReady = false;
+      let cameraPending = false;
+      let cameraReqToken = 0;
       let streetReady = false;
+      let streetLoading = true;
       let activeSceneLabel = "TOKYO";
       let streetLoadToken = 0;
       let streetLoadTimer = null;
       let videoPlayPending = false;
       let autoplayBlocked = false;
       let lastAppliedVideoRate = 1;
+
+      function updateSourceUI() {
+        const camSelected = sourceMode === "camera" || cameraPending;
+        tokyoBtn.classList.toggle("active", !camSelected);
+        tokyoBtn.setAttribute("aria-pressed", String(!camSelected));
+        cameraBtn.classList.toggle("active", camSelected);
+        cameraBtn.setAttribute("aria-pressed", String(camSelected));
+        tokyoBtn.textContent = (!camSelected && streetLoading && !streetReady)
+          ? (activeSceneLabel + "…")
+          : activeSceneLabel;
+        cameraBtn.textContent = cameraPending ? "CAMERA…" : "CAMERA";
+        speedBtn.style.display = camSelected ? "none" : "inline-flex";
+        statePill.hidden = state.phase !== "captured";
+      }
 
       const state = {
         phase: "live", // "live" | "recording" | "captured"
@@ -1171,16 +1246,16 @@
         }
 
         if (sceneIdx >= REAL_CITY_SOURCES.length) {
-          statusText.textContent = "TAP CAMERA";
-          showToast("VIDEO UNAVAILABLE — TAP USE CAMERA", 5000);
+          streetLoading = false;
+          updateSourceUI();
+          showToast("VIDEO UNAVAILABLE — TAP CAMERA", 5000);
           return;
         }
 
         const scene = REAL_CITY_SOURCES[sceneIdx];
         activeSceneLabel = scene.label;
-        if (sourceMode === "scene") {
-          statusText.textContent = "LOAD " + scene.label;
-        }
+        streetLoading = true;
+        updateSourceUI();
 
         const urlsPromise = scene.directUrls
           ? Promise.resolve(scene.directUrls.slice())
@@ -1232,17 +1307,20 @@
               settled = true;
               cleanup();
               streetReady = true;
+              streetLoading = false;
               activeSceneLabel = scene.label;
               resetBackgroundModel();
               applyPlaybackSpeed();
-              if (sourceMode === "scene" && state.phase === "live") {
-                statusText.textContent = activeSceneLabel;
-              }
-              if (streetVideo.paused) {
-                safePlayStreetVideo(false);
-              } else {
-                autoplayBlocked = false;
-                showToast("");
+              updateSourceUI();
+              if (sourceMode === "scene") {
+                if (streetVideo.paused) {
+                  safePlayStreetVideo(false);
+                } else {
+                  autoplayBlocked = false;
+                  showToast("");
+                }
+              } else if (!streetVideo.paused) {
+                streetVideo.pause();
               }
             }
 
@@ -1283,13 +1361,29 @@
         webcamVideo.srcObject = null;
       }
 
-      function startCamera() {
+      function startCamera(forceRestart) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           showToast("CAMERA NOT SUPPORTED ON THIS BROWSER", 3500);
           return;
         }
-        stopCameraStream();
-        statusText.textContent = "CAMERA...";
+        if (cameraPending && !forceRestart) return;
+        if (!forceRestart && sourceMode === "camera" && mediaStream) {
+          const liveTrack = mediaStream.getVideoTracks().some(function (t) { return t.readyState === "live"; });
+          if (liveTrack) {
+            if (webcamVideo.paused) webcamVideo.play().catch(function () {});
+            updateSourceUI();
+            return;
+          }
+        }
+
+        if (state.phase === "captured") {
+          resetAll();
+        }
+
+        const token = ++cameraReqToken;
+        cameraPending = true;
+        cameraReady = false;
+        updateSourceUI();
 
         const constraints = {
           video: {
@@ -1305,41 +1399,99 @@
             return navigator.mediaDevices.getUserMedia({ video: true, audio: false });
           })
           .then(function (stream) {
+            if (token !== cameraReqToken) {
+              stream.getTracks().forEach(function (t) { t.stop(); });
+              return;
+            }
+            stopCameraStream();
             mediaStream = stream;
-            webcamVideo.srcObject = stream;
+            sourceMode = "camera";
+            cameraPending = false;
+            if (!streetVideo.paused) streetVideo.pause();
+
             webcamVideo.muted = true;
+            webcamVideo.defaultMuted = true;
             webcamVideo.playsInline = true;
-            return webcamVideo.play().then(function () {
-              sourceMode = "camera";
+            webcamVideo.setAttribute("playsinline", "");
+            webcamVideo.srcObject = stream;
+
+            function markCameraLive() {
+              if (token !== cameraReqToken || sourceMode !== "camera") return;
+              if (cameraReady) return;
               cameraReady = true;
-              if (!streetVideo.paused) streetVideo.pause();
-              sourceBtn.textContent = "CITY VIDEO";
-              speedBtn.style.display = "none";
-              statusText.textContent = "CAMERA LIVE";
               resetBackgroundModel();
               clearTrail();
-              showToast("CAMERA CONNECTED", 1800);
-            });
+              updateSourceUI();
+              showToast("CAMERA CONNECTED", 1600);
+            }
+
+            function ensureWebcamPlaying(retriesLeft) {
+              if (token !== cameraReqToken || sourceMode !== "camera") return;
+              let playPromise;
+              try {
+                playPromise = webcamVideo.play();
+              } catch (_e) {
+                playPromise = null;
+              }
+              if (playPromise && typeof playPromise.then === "function") {
+                playPromise.then(function () {
+                  if (webcamVideo.readyState >= 2 && webcamVideo.videoWidth > 0) {
+                    markCameraLive();
+                  }
+                }).catch(function () {
+                  if (retriesLeft > 0) {
+                    setTimeout(function () { ensureWebcamPlaying(retriesLeft - 1); }, 120);
+                  } else if (webcamVideo.readyState >= 2 && webcamVideo.videoWidth > 0) {
+                    markCameraLive();
+                  }
+                });
+              }
+            }
+
+            function onCamFrameReady() {
+              if (token !== cameraReqToken || sourceMode !== "camera") return;
+              if (webcamVideo.readyState >= 2 && webcamVideo.videoWidth > 0) {
+                webcamVideo.removeEventListener("loadeddata", onCamFrameReady);
+                webcamVideo.removeEventListener("canplay", onCamFrameReady);
+                webcamVideo.removeEventListener("playing", onCamFrameReady);
+                if (webcamVideo.paused) ensureWebcamPlaying(2);
+                markCameraLive();
+              }
+            }
+
+            webcamVideo.addEventListener("loadeddata", onCamFrameReady);
+            webcamVideo.addEventListener("canplay", onCamFrameReady);
+            webcamVideo.addEventListener("playing", onCamFrameReady);
+
+            updateSourceUI();
+            ensureWebcamPlaying(4);
+            if (webcamVideo.readyState >= 2 && webcamVideo.videoWidth > 0) {
+              onCamFrameReady();
+            }
           })
           .catch(function () {
+            if (token !== cameraReqToken) return;
+            cameraPending = false;
+            sourceMode = "scene";
+            updateSourceUI();
             showToast("CAMERA ACCESS DENIED OR UNAVAILABLE", 3500);
-            if (sourceMode === "scene") {
-              statusText.textContent = streetReady ? activeSceneLabel : "LOAD " + activeSceneLabel;
-            }
           });
       }
 
       function switchToSceneMode() {
+        cameraReqToken++;
+        cameraPending = false;
         stopCameraStream();
         sourceMode = "scene";
-        sourceBtn.textContent = "USE CAMERA";
-        speedBtn.style.display = "inline-flex";
+        if (state.phase === "captured") {
+          resetAll();
+        }
         resetBackgroundModel();
         clearTrail();
+        updateSourceUI();
         if (streetReady) {
-          statusText.textContent = activeSceneLabel;
           applyPlaybackSpeed();
-          safePlayStreetVideo();
+          safePlayStreetVideo(true);
         } else {
           loadRealStreetVideo(0);
         }
@@ -1928,8 +2080,7 @@
           safePlayStreetVideo();
         }
 
-        statusDot.className = "status-dot rec";
-        statusText.textContent = "RECORDING";
+        updateSourceUI();
         recMeter.classList.add("visible");
         recBtn.classList.add("recording");
         recBtn.textContent = "■ " + MAX_REC_SECONDS.toFixed(1) + "S";
@@ -1946,8 +2097,7 @@
         if (state.phase !== "recording") return;
         state.phase = "captured";
 
-        statusDot.className = "status-dot captured";
-        statusText.textContent = "CAPTURED";
+        updateSourceUI();
         recMeter.classList.remove("visible");
         recBtn.classList.remove("recording");
         recBtn.textContent = "REC";
@@ -1986,8 +2136,7 @@
         clearTrail();
         resetBackgroundModel();
 
-        statusDot.className = "status-dot";
-        statusText.textContent = sourceMode === "camera" ? "CAMERA LIVE" : (streetReady ? activeSceneLabel : "LOAD " + activeSceneLabel);
+        updateSourceUI();
         recMeter.classList.remove("visible");
         recBtn.classList.remove("recording");
         recBtn.textContent = "REC";
@@ -2029,12 +2178,16 @@
         updateColors();
       });
 
-      sourceBtn.addEventListener("click", function () {
-        if (sourceMode === "scene") {
-          startCamera();
-        } else {
+      tokyoBtn.addEventListener("click", function () {
+        if (sourceMode !== "scene" || cameraPending) {
           switchToSceneMode();
+        } else if (streetReady && streetVideo.paused) {
+          safePlayStreetVideo(true);
         }
+      });
+
+      cameraBtn.addEventListener("click", function () {
+        startCamera(false);
       });
 
       speedBtn.addEventListener("click", function () {
@@ -2048,11 +2201,11 @@
 
       flipBtn.addEventListener("click", function () {
         if (sourceMode !== "camera") {
-          startCamera();
+          startCamera(false);
           return;
         }
         facingMode = facingMode === "user" ? "environment" : "user";
-        startCamera();
+        startCamera(true);
       });
 
       morphBtn.addEventListener("click", function () {
@@ -2113,6 +2266,8 @@
       canvas.addEventListener("pointerdown", function (e) {
         if (sourceMode === "scene" && streetReady && streetVideo.paused && state.phase === "live") {
           safePlayStreetVideo(true);
+        } else if (sourceMode === "camera" && mediaStream && webcamVideo.paused && state.phase === "live") {
+          webcamVideo.play().catch(function () {});
         }
         dragging = true;
         lastX = e.clientX;
